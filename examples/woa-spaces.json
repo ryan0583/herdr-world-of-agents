@@ -1,0 +1,10 @@
+{
+  "spaces": [
+    { "name": "Work", "folder": "~/code/work", "agent": "claude" },
+    { "name": "Personal", "folder": "~/code/personal", "agent": "opencode" }
+  ],
+  "agents": {
+    "aider": { "label": "Aider", "argv": ["aider"] }
+  },
+  "defaultAgent": "claude"
+}

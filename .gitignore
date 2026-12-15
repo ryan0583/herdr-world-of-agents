@@ -1,0 +1,7 @@
+__pycache__/
+.DS_Store
+# Made on first use by team_kit.py
+mods/woa-agents/pixels/team/
+# Written by Herdr into each mod folder
+*.d.ts
+jsconfig.json

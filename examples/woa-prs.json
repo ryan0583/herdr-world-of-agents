@@ -1,0 +1,5 @@
+{
+  "skipOwners": ["my-personal-account"],
+  "ignoredReviewers": ["snyk-.*", "some-security-scanner"],
+  "ignoredChecks": ["^optional-lint$"]
+}
