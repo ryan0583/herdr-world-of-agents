@@ -33,7 +33,7 @@ Everything works with no settings at all. To make a space, click the folder butt
 
 These files in `~/.config/herdr-app/data/` change things if you want (there are examples in `examples/`):
 
-- `woa-spaces.json`: space buttons for spaces you haven't made yet (with their folder), each space's default kind of agent, and extra kinds of agent. The gear next to the space buttons sets a space's default for you.
+- `woa-spaces.json`: space buttons for spaces you haven't made yet (with their folder), each space's default kind of agent, and extra kinds of agent. The gear next to the space buttons sets a space's default for you, and closes the space (which also forgets it here).
 - `woa-prs.json`: GitHub owners to leave out, and reviewers or CI checks to ignore.
 
 To start a new agent with a key, add a binding to `~/.config/herdr-app/keys.json`, for example `"cmd-shift-c": "woa-agents.new-agent"`.

@@ -355,8 +355,28 @@ export default class Agents extends View {
     });
   }
 
+  // "Close space" in the gear's menu: ends the space and its agents, and forgets it in the settings, so its button
+  // goes too (otherwise a space made with the folder button would come back as a "+").
+  closeSpace(cx, name, id) {
+    cx.spawn(async () => {
+      if (id) run("space.close", { id, confirmed: true });
+      try {
+        const path = this.spacesPath();
+        const text = await readTextFile(path);
+        if (text !== null) {
+          const data = JSON.parse(text);
+          if (Array.isArray(data.spaces)) {
+            data.spaces = data.spaces.filter((entry) => !sameName(entry.name, name));
+            await writeTextFile(path, `${JSON.stringify(data, null, 2)}\n`, text);
+          }
+        }
+      } catch { /* the space is closed either way */ }
+      closeOverlay(props().overlay);
+    });
+  }
+
   // One button per space (a small orange count shows agents waiting on you in a space you're not looking at), and
-  // a gear for the selected space's default kind of agent.
+  // a gear for the selected space's settings: its default kind of agent, and closing it.
   spaceRow(t, every, space) {
     const entries = this.spaceEntries();
     const waiting = (id) => every.filter((agent) => agent.space === id && (agent.status === "blocked" || agent.status === "done" || this.attention?.[agent.address])).length;
@@ -413,21 +433,25 @@ export default class Agents extends View {
           .text_color(t.dim)
           .cursor_pointer()
           .hover((style) => style.text_color(t.foreground))
-          .tooltip("Choose this space's default agent")
+          .tooltip("This space's settings: default agent, or close it")
           // Tall enough for every kind it will offer (installed ones, your own, and the current one): the heading,
-          // then 31px a row.
+          // then 31px a row, then the divider and "Close space".
           .on_click(() => {
             if (!space) return;
             const rows = Object.values(this.kinds()).filter((kind) => kind.installed !== false || kind.own).length + 1;
-            openOverlay({ mod: "woa-agents", kind: "popup", width: 230, height: 46 + 31 * rows, props: { spaceMenu: space.name } });
+            openOverlay({ mod: "woa-agents", kind: "popup", width: 230, height: 46 + 31 * rows + 42, props: { spaceMenu: space.name, spaceId: space.id } });
           })
           .child(svg("mods/workspace-chrome/settings.svg").size(14)),
       );
   }
 
-  // The little menu behind the gear: which kind of agent "+ New agent" starts in this space.
+  // The little menu behind the gear: which kind of agent "+ New agent" starts in this space, and "Close space"
+  // (two clicks, like closing an agent).
   spaceMenu(t) {
     const name = props().spaceMenu;
+    const spaceId = props().spaceId;
+    const agentCount = agents().filter((agent) => agent.space === spaceId).length;
+    const armed = this.confirmSpaceClose === true;
     const kinds = this.kinds();
     const chosen = this.spaceConfig.find((entry) => sameName(entry.name, name))?.agent;
     const current = kinds[chosen] ? chosen : kinds[this.defaultKind] ? this.defaultKind : "claude";
@@ -451,7 +475,23 @@ export default class Agents extends View {
         .hover((el) => el.bg(t.hover))
         .on_click((_event, cx) => this.saveDefaultAgent(cx, name, id))
         .child(div().flex_1().child(kind.label))
-        .when(id === current, (el) => el.child(svg("mods/workspace-chrome/check.svg").size(14).flex_none().text_color(t.foreground)))));
+        .when(id === current, (el) => el.child(svg("mods/workspace-chrome/check.svg").size(14).flex_none().text_color(t.foreground)))))
+      .child(div().mx(8).my(5).h(1).bg(t.border))
+      .child(h_flex()
+        .id("space-close")
+        .h(31)
+        .px(8)
+        .rounded(7)
+        .items_center()
+        .when(armed, (el) => el.bg("#f00000").text_color("#ffffff"))
+        .when(!armed, (el) => el.text_color("#ff4040").hover((style) => style.bg(t.hover)))
+        .on_click((_event, cx) => {
+          if (!armed) { this.confirmSpaceClose = true; cx.notify(); return; }
+          this.closeSpace(cx, name, spaceId);
+        })
+        .child(armed
+          ? (agentCount > 0 ? `Sure? Ends its ${agentCount} agent${agentCount === 1 ? "" : "s"}` : "Sure?")
+          : "Close space"));
   }
 
   // Gives each live agent a character nobody else live has. Agents that are gone free theirs.
