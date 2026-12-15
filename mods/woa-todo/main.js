@@ -78,7 +78,7 @@ export default class TodoList extends View {
       this.reload(cx);
     });
     this.reload(cx);
-    // `herdr-app do todo-list.picker` opens the link picker for the first open item (to look at it without clicking).
+    // `herdr-app do woa-todo.picker` opens the link picker for the first open item (to look at it without clicking).
     cx.spawn(async () => {
       for (;;) {
         const command = await nextCommand();
